@@ -166,7 +166,39 @@ export const mensaService = {
   },
 
   /**
-   * Sets `scraped` key to 1 in cache 
+   * Clears the current menu of every mensa regardless of their schedule
+   * Deletes `mensas` key and `mensa:mensa_name` keys of the cleared mensas from cache
+   */
+  async forceClearMenus(supabase: SupabaseClient<Database>, kv: KVNamespace): Promise<{ cleared: number }> {
+    const { data: mensas, error: fetchError } = await supabase
+      .from('mensas')
+      .select('id, slug');
+
+    if (fetchError) throw new HTTPException(500, { message: fetchError.message });
+    if (!mensas || mensas.length === 0) return { cleared: 0 };
+
+    const { data: deleted, error: deleteError } = await supabase
+      .from('mensa_current_menus')
+      .delete()
+      .not('mensa_id', 'is', null)
+      .select('mensa_id');
+
+    if (deleteError) throw new HTTPException(500, { message: deleteError.message });
+
+    const clearedIds = new Set((deleted ?? []).map(row => row.mensa_id));
+
+    if (clearedIds.size > 0) {
+      await kv.delete('mensas');
+      await Promise.all(
+        mensas.filter(m => clearedIds.has(m.id)).map(m => kv.delete(`mensa:${m.slug}`))
+      );
+    }
+
+    return { cleared: clearedIds.size };
+  },
+
+  /**
+   * Sets `scraped` key to 1 in cache
    */
   async setScraped(kv: KVNamespace): Promise<void> {
     await kv.put('scraped', '1', { expirationTtl: 43200 });

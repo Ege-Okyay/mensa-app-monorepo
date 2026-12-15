@@ -64,7 +64,7 @@ export const mensaController = {
   },
 
   /**
-   * Endpoint for Github Actions to clear the menus of all currently closed mensas 
+   * Endpoint for Github Actions to clear the menus of all currently closed mensas
    */
   async clearMenus(c: AppContext) {
     const supabase = getSupabase(c.env);
@@ -83,12 +83,29 @@ export const mensaController = {
   },
 
   /**
+   * Endpoint for Github Actions to force clear menus of all mensas regardless of their schedule
+   */
+  async forceClearMenus(c: AppContext) {
+    const supabase = getSupabase(c.env);
+    const kv = c.env.MENSA_APP_CACHE;
+
+    const { cleared } = await mensaService.forceClearMenus(supabase, kv);
+
+    await mensaService.clearScraped(kv);
+
+    return c.json(successResponse({
+      cleared,
+      timestamp: new Date().toISOString()
+    }));
+  },
+
+  /**
    * Returns scraped status from cache
    */
   async getScrapedStatus(c: AppContext) {
     const kv = c.env.MENSA_APP_CACHE;
     const scraped = await mensaService.getScraped(kv);
-    
+
     return c.json(successResponse({ scraped }));
   },
 

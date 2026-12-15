@@ -21,6 +21,7 @@ mensaRouter.get('/:slug', mensaController.getMensaWithMenuBySlug);
 
 mensaRouter.post('/sync', scraperKeyMiddleware, mensaController.syncMenus);
 mensaRouter.post('/clear', scraperKeyMiddleware, mensaController.clearMenus);
+mensaRouter.post('/force-clear', scraperKeyMiddleware, mensaController.forceClearMenus);
 
 // Debug route
 mensaRouter.post('/debug/mock-sync', mensaController.debugMockSync);
