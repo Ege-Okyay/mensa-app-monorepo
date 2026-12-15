@@ -180,7 +180,7 @@ export const mensaService = {
     const { data: deleted, error: deleteError } = await supabase
       .from('mensa_current_menus')
       .delete()
-      .not('mensa_id', 'is', null)
+      .in('mensa_id', mensas.map(m => m.id))
       .select('mensa_id');
 
     if (deleteError) throw new HTTPException(500, { message: deleteError.message });
