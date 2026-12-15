@@ -1,0 +1,15 @@
+name: Force Clear Menus
+
+on:
+  workflow_dispatch:
+
+jobs:
+  force-clear-menus:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send force clear request
+        run: |
+          curl -X POST "${{ secrets.SYNC_API_URL }}/mensa/force-clear" \
+          -H "X-Internal-Key: ${{ secrets.SYNC_API_KEY }}" \
+          -H "Content-Type: application/json"
